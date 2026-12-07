@@ -9,6 +9,10 @@ import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.*;
 import javafx.stage.Stage;
 
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import javafx.stage.Modality;
+
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -208,6 +212,10 @@ public class ReservasiLapanganFX extends Application {
         Button tombolReservasi = new Button(
                 "Proses Reservasi"
         );
+        
+        tombolReservasi.setOnAction(event -> {
+                bukaFormReservasi();
+        });
 
         Button tombolRiwayat = new Button(
                 "Riwayat Reservasi"
@@ -220,9 +228,6 @@ public class ReservasiLapanganFX extends Application {
         tombolSemua.setOnAction(event -> tampilkanData());
         tombolSimpan.setOnAction(event -> simpanData());
 
-        tombolReservasi.setOnAction(event -> {
-            tampilkanFormReservasi();
-        });
         
         tombolRiwayat.setOnAction(event ->
             tampilkanRiwayat()
@@ -852,6 +857,47 @@ public class ReservasiLapanganFX extends Application {
                 }
         );
     }
+    
+    
+    private void bukaFormReservasi() {
+
+        try {
+            FXMLLoader loader = new FXMLLoader(
+                getClass().getResource(
+                    "/com/mycompany/sistemreservasilapanganolahraga/FormReservasi.fxml"
+                )
+            );
+
+            Parent root = loader.load();
+
+            FormReservasiController controller =
+                loader.getController();
+
+            controller.setPengelola(pengelola);
+
+            Stage formStage = new Stage();
+
+            controller.setStage(formStage);
+
+            controller.isiPilihanLapangan();
+
+            formStage.setTitle("Form Reservasi Pelanggan");
+            formStage.initOwner(stage);
+            formStage.initModality(Modality.APPLICATION_MODAL);
+
+            formStage.setScene(new Scene(root));
+            formStage.showAndWait();
+
+        } catch (Exception e) {
+
+            tampilkanPesan(
+                "Gagal membuka form reservasi: " + e.getMessage()
+            );
+
+            e.printStackTrace();
+        }
+    }
+
 
     public static void main(String[] args) {
         launch(args);
